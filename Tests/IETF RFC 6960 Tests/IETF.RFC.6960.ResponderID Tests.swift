@@ -1,7 +1,7 @@
 import IETF_RFC_5280
 import IETF_RFC_6960
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @Suite
@@ -21,7 +21,7 @@ struct `IETF.RFC.6960.ResponderID Tests` {
 
     @Test
     func `Another choice is refused`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`6960`.ResponderID(derEncoded: [0xa3, 0x02, 0x04, 0x00])
         }
     }

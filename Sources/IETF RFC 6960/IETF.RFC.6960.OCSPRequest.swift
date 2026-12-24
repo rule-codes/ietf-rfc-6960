@@ -1,6 +1,6 @@
 public import IETF_RFC_5280
-public import ISO_8824
-public import ISO_8825
+public import ISO_8824_1
+public import ISO_8825_1
 
 extension IETF.RFC.`6960` {
     @frozen public struct OCSPRequest: Hashable {
@@ -13,8 +13,8 @@ extension IETF.RFC.`6960` {
         public init(
             tbsRequest: IETF.RFC.`6960`.TBSRequest,
             optionalSignature: IETF.RFC.`6960`.Signature? = nil
-        ) throws(ISO.`8824`.Error) {
-            var serializer = ISO.`8825`.DER.Serializer()
+        ) throws(ISO.`8824`.`1`.Error) {
+            var serializer = ISO.`8825`.`1`.DER.Serializer()
             try serializer.serialize(tbsRequest)
             self.init(
                 tbsRequest: tbsRequest,
@@ -36,7 +36,7 @@ extension IETF.RFC.`6960` {
 }
 
 extension IETF.RFC.`6960`.OCSPRequest {
-    public init(_ certIDs: [IETF.RFC.`6960`.CertID], nonce: IETF.RFC.`6960`.Nonce? = nil) throws(ISO.`8824`.Error) {
+    public init(_ certIDs: [IETF.RFC.`6960`.CertID], nonce: IETF.RFC.`6960`.Nonce? = nil) throws(ISO.`8824`.`1`.Error) {
         var extensions: [IETF.RFC.`5280`.Extension] = []
         if let nonce {
             extensions.append(try nonce.makeExtension())
@@ -50,18 +50,18 @@ extension IETF.RFC.`6960`.OCSPRequest {
     }
 }
 
-extension IETF.RFC.`6960`.OCSPRequest: ISO.`8825`.DER.ImplicitlyTaggable {
-    public static var defaultIdentifier: ISO.`8824`.Identifier {
+extension IETF.RFC.`6960`.OCSPRequest: ISO.`8825`.`1`.DER.ImplicitlyTaggable {
+    public static var defaultIdentifier: ISO.`8824`.`1`.Identifier {
         .sequence
     }
 
-    public init(derEncoded node: ISO.`8825`.Node, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        self = try ISO.`8825`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.Node.Collection.Iterator) throws(ISO.`8824`.Error) -> Self in
+    public init(derEncoded node: ISO.`8825`.`1`.Node, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        self = try ISO.`8825`.`1`.DER.sequence(node, identifier: identifier) { (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> Self in
             guard let tbsNode = nodes.next() else {
-                throw ISO.`8824`.Error.invalidASN1Object(reason: "OCSPRequest is missing tbsRequest")
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "OCSPRequest is missing tbsRequest")
             }
             let tbsRequest = try IETF.RFC.`6960`.TBSRequest(derEncoded: tbsNode)
-            let optionalSignature = try ISO.`8825`.DER.optionalExplicitlyTagged(&nodes, tagNumber: 0, tagClass: .contextSpecific) { (node: ISO.`8825`.Node) throws(ISO.`8824`.Error) in
+            let optionalSignature = try ISO.`8825`.`1`.DER.optionalExplicitlyTagged(&nodes, tagNumber: 0, tagClass: .contextSpecific) { (node: ISO.`8825`.`1`.Node) throws(ISO.`8824`.`1`.Error) in
                 try IETF.RFC.`6960`.Signature(derEncoded: node)
             }
             return Self(
@@ -72,8 +72,8 @@ extension IETF.RFC.`6960`.OCSPRequest: ISO.`8825`.DER.ImplicitlyTaggable {
         }
     }
 
-    public func serialize(into coder: inout ISO.`8825`.DER.Serializer, withIdentifier identifier: ISO.`8824`.Identifier) throws(ISO.`8824`.Error) {
-        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.DER.Serializer) throws(ISO.`8824`.Error) in
+    public func serialize(into coder: inout ISO.`8825`.`1`.DER.Serializer, withIdentifier identifier: ISO.`8824`.`1`.Identifier) throws(ISO.`8824`.`1`.Error) {
+        try coder.appendConstructedNode(identifier: identifier) { (coder: inout ISO.`8825`.`1`.DER.Serializer) throws(ISO.`8824`.`1`.Error) in
             coder.serializeRawBytes(self.tbsRequestBytes)
             if let optionalSignature = self.optionalSignature {
                 try coder.serialize(optionalSignature, explicitlyTaggedWithTagNumber: 0, tagClass: .contextSpecific)

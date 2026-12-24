@@ -1,6 +1,6 @@
 import IETF_RFC_5280
 import IETF_RFC_6960
-import ISO_8824
+import ISO_8824_1
 import Testing
 
 @Suite
@@ -14,13 +14,13 @@ struct `IETF.RFC.6960.Nonce Tests` {
         #expect(try IETF.RFC.`6960`.Nonce(made) == nonce)
     }
 
-    private func isRefused(_ content: ArraySlice<UInt8>, as identifier: ISO.`8824`.ObjectIdentifier) -> Bool {
+    private func isRefused(_ content: ArraySlice<UInt8>, as identifier: ISO.`8824`.`1`.ObjectIdentifier) -> Bool {
         let `extension` = IETF.RFC.`5280`.Extension(
             extnID: identifier,
             critical: false,
-            extnValue: ISO.`8824`.OctetString(contentBytes: content)
+            extnValue: ISO.`8824`.`1`.OctetString(contentBytes: content)
         )
-        do throws(ISO.`8824`.Error) {
+        do throws(ISO.`8824`.`1`.Error) {
             _ = try IETF.RFC.`6960`.Nonce(`extension`)
             return false
         } catch {

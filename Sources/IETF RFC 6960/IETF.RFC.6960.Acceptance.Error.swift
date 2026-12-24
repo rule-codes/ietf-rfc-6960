@@ -1,16 +1,16 @@
 public import IETF_RFC_5280
-public import ISO_8824
+public import ISO_8824_1
 
 extension IETF.RFC.`6960`.Acceptance {
     @frozen public enum Error: Swift.Error, Hashable {
         case responseStatus(IETF.RFC.`6960`.OCSPResponseStatus)
-        case responseType(ISO.`8824`.ObjectIdentifier)
-        case malformed(ISO.`8824`.Error)
+        case responseType(ISO.`8824`.`1`.ObjectIdentifier)
+        case malformed(ISO.`8824`.`1`.Error)
         case responder
         case signature
         case responderCertificate(IETF.RFC.`5280`.Path.Error)
         case responderUsage
-        case criticalExtension(ISO.`8824`.ObjectIdentifier)
+        case criticalExtension(ISO.`8824`.`1`.ObjectIdentifier)
         case nonceMissing
         case nonce
         case certificate

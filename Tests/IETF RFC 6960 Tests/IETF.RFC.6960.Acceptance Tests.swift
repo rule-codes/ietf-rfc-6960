@@ -1,7 +1,7 @@
 import IETF_RFC_5280
 import IETF_RFC_6960
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 import Time
 
@@ -33,7 +33,7 @@ struct `IETF.RFC.6960.Acceptance Tests` {
     }
 
     private func isRevoked(_ failure: IETF.RFC.`6960`.Acceptance.Error?) throws -> Bool {
-        let moment = try ISO.`8824`.GeneralizedTime(year: 2026, month: 12, day: 1, hours: 12, minutes: 0, seconds: 0, fractionalSeconds: 0)
+        let moment = try ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 12, day: 1, hours: 12, minutes: 0, seconds: 0, fractionalSeconds: 0)
         return failure == .revoked(IETF.RFC.`6960`.RevokedInfo(revocationTime: moment, revocationReason: .keyCompromise))
     }
 
@@ -170,7 +170,7 @@ struct `IETF.RFC.6960.Acceptance Tests` {
     @Test
     func `A critical extension that is not known is refused`() throws {
         let basic = try #require(try Fixture.basic(Fixture.goodResponse))
-        let critical = IETF.RFC.`5280`.Extension(extnID: [1, 2, 3], critical: true, extnValue: ISO.`8824`.OctetString(contentBytes: []))
+        let critical = IETF.RFC.`5280`.Extension(extnID: [1, 2, 3], critical: true, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: []))
         var whole = basic.tbsResponseData
         whole.responseExtensions.append(critical)
         var single = basic.tbsResponseData

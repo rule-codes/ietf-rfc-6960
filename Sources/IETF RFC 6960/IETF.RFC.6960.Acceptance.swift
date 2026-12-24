@@ -1,6 +1,6 @@
 public import IETF_RFC_5280
-public import ISO_8824
-internal import ISO_8825
+public import ISO_8824_1
+internal import ISO_8825_1
 public import Time
 
 extension IETF.RFC.`6960` {
@@ -37,18 +37,18 @@ extension IETF.RFC.`6960`.Acceptance {
         _ response: IETF.RFC.`6960`.OCSPResponse,
         at instant: Time.Instant,
         hashing sha1: ([UInt8]) -> [UInt8],
-        verifying signature: (_ signed: [UInt8], _ algorithm: IETF.RFC.`5280`.AlgorithmIdentifier, _ signature: ISO.`8824`.BitString, _ key: IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
+        verifying signature: (_ signed: [UInt8], _ algorithm: IETF.RFC.`5280`.AlgorithmIdentifier, _ signature: ISO.`8824`.`1`.BitString, _ key: IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
     ) throws(Error) -> IETF.RFC.`6960`.SingleResponse {
         guard response.responseStatus == .successful else {
             throw .responseStatus(response.responseStatus)
         }
         guard let responseBytes = response.responseBytes else {
-            throw .malformed(ISO.`8824`.Error.invalidASN1Object(reason: "A successful OCSPResponse carries responseBytes"))
+            throw .malformed(ISO.`8824`.`1`.Error.invalidASN1Object(reason: "A successful OCSPResponse carries responseBytes"))
         }
-        guard responseBytes.responseType == ISO.`8824`.ObjectIdentifier.OCSP.basicResponse else {
+        guard responseBytes.responseType == ISO.`8824`.`1`.ObjectIdentifier.OCSP.basicResponse else {
             throw .responseType(responseBytes.responseType)
         }
-        let basicResponse = try Self.decoded { () throws(ISO.`8824`.Error) in
+        let basicResponse = try Self.decoded { () throws(ISO.`8824`.`1`.Error) in
             try IETF.RFC.`6960`.BasicOCSPResponse(derEncoded: responseBytes.response.bytes)
         }
         return try self.validate(basicResponse, at: instant, hashing: sha1, verifying: signature)
@@ -59,7 +59,7 @@ extension IETF.RFC.`6960`.Acceptance {
         _ response: IETF.RFC.`6960`.BasicOCSPResponse,
         at instant: Time.Instant,
         hashing sha1: ([UInt8]) -> [UInt8],
-        verifying signature: (_ signed: [UInt8], _ algorithm: IETF.RFC.`5280`.AlgorithmIdentifier, _ signature: ISO.`8824`.BitString, _ key: IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
+        verifying signature: (_ signed: [UInt8], _ algorithm: IETF.RFC.`5280`.AlgorithmIdentifier, _ signature: ISO.`8824`.`1`.BitString, _ key: IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
     ) throws(Error) -> IETF.RFC.`6960`.SingleResponse {
         try self.checkResponder(of: response, at: instant, hashing: sha1, verifying: signature)
         try Self.checkCriticality(of: response.tbsResponseData.responseExtensions)
@@ -86,7 +86,7 @@ extension IETF.RFC.`6960`.Acceptance {
         of response: IETF.RFC.`6960`.BasicOCSPResponse,
         at instant: Time.Instant,
         hashing sha1: ([UInt8]) -> [UInt8],
-        verifying signature: ([UInt8], IETF.RFC.`5280`.AlgorithmIdentifier, ISO.`8824`.BitString, IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
+        verifying signature: ([UInt8], IETF.RFC.`5280`.AlgorithmIdentifier, ISO.`8824`.`1`.BitString, IETF.RFC.`5280`.SubjectPublicKeyInfo) -> Bool
     ) throws(Error) {
         let responderID = response.tbsResponseData.responderID
         let isIssuer = responderID.identifies(self.issuer, hashing: sha1)
@@ -110,7 +110,7 @@ extension IETF.RFC.`6960`.Acceptance {
         guard let responder else {
             throw .signature
         }
-        let time = try Self.decoded { () throws(ISO.`8824`.Error) in try IETF.RFC.`5280`.Time(instant) }
+        let time = try Self.decoded { () throws(ISO.`8824`.`1`.Error) in try IETF.RFC.`5280`.Time(instant) }
         do throws(IETF.RFC.`5280`.Path.Error) {
             try IETF.RFC.`5280`.Path([responder]).validate(from: self.issuer, at: time) { certificate, key in
                 signature(certificate.tbsCertificateBytes, certificate.signatureAlgorithm, certificate.signatureValue, key)
@@ -122,7 +122,7 @@ extension IETF.RFC.`6960`.Acceptance {
     }
 
     private static func checkUsage(of responder: IETF.RFC.`5280`.Certificate) throws(Error) {
-        let designated = try Self.decoded { () throws(ISO.`8824`.Error) in
+        let designated = try Self.decoded { () throws(ISO.`8824`.`1`.Error) in
             try responder.designates(IETF.RFC.`5280`.ExtendedKeyUsage.ID.ocspSigning)
         }
         guard designated else {
@@ -141,7 +141,7 @@ extension IETF.RFC.`6960`.Acceptance {
         guard let answered = extensions.first(where: { $0.extnID == IETF.RFC.`6960`.Nonce.extensionID }) else {
             throw .nonceMissing
         }
-        guard try Self.decoded({ () throws(ISO.`8824`.Error) in try IETF.RFC.`6960`.Nonce(answered) }) == nonce else {
+        guard try Self.decoded({ () throws(ISO.`8824`.`1`.Error) in try IETF.RFC.`6960`.Nonce(answered) }) == nonce else {
             throw .nonce
         }
     }
@@ -160,7 +160,7 @@ extension IETF.RFC.`6960`.Acceptance {
         }
     }
 
-    private static func instant(of time: ISO.`8824`.GeneralizedTime) throws(Error) -> Time.Instant {
+    private static func instant(of time: ISO.`8824`.`1`.GeneralizedTime) throws(Error) -> Time.Instant {
         do throws(Time.Instant.Error) {
             return try IETF.RFC.`5280`.Time.generalTime(time).instant
         } catch {
@@ -168,8 +168,8 @@ extension IETF.RFC.`6960`.Acceptance {
         }
     }
 
-    private static func decoded<Value>(_ body: () throws(ISO.`8824`.Error) -> Value) throws(Error) -> Value {
-        do throws(ISO.`8824`.Error) {
+    private static func decoded<Value>(_ body: () throws(ISO.`8824`.`1`.Error) -> Value) throws(Error) -> Value {
+        do throws(ISO.`8824`.`1`.Error) {
             return try body()
         } catch {
             throw .malformed(error)

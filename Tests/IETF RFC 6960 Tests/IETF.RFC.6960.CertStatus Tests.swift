@@ -1,14 +1,14 @@
 import IETF_RFC_5280
 import IETF_RFC_6960
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @Suite
 struct `IETF.RFC.6960.CertStatus Tests` {
     @Test
     func `Each answer of openssl is read`() throws {
-        let moment = try ISO.`8824`.GeneralizedTime(year: 2026, month: 12, day: 1, hours: 12, minutes: 0, seconds: 0, fractionalSeconds: 0)
+        let moment = try ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 12, day: 1, hours: 12, minutes: 0, seconds: 0, fractionalSeconds: 0)
         let revoked = IETF.RFC.`6960`.CertStatus.revoked(
             IETF.RFC.`6960`.RevokedInfo(revocationTime: moment, revocationReason: .keyCompromise)
         )
@@ -19,7 +19,7 @@ struct `IETF.RFC.6960.CertStatus Tests` {
 
     @Test
     func `A revocation without a reason is read and written`() throws {
-        let moment = try ISO.`8824`.GeneralizedTime(year: 2026, month: 12, day: 1, hours: 12, minutes: 0, seconds: 0, fractionalSeconds: 0)
+        let moment = try ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 12, day: 1, hours: 12, minutes: 0, seconds: 0, fractionalSeconds: 0)
         let status = IETF.RFC.`6960`.CertStatus.revoked(IETF.RFC.`6960`.RevokedInfo(revocationTime: moment))
         let bytes: [UInt8] = [0xa1, 0x11, 0x18, 0x0f] + Array("20261201120000Z".utf8)
         #expect(try derBytes(of: status) == bytes)
@@ -28,7 +28,7 @@ struct `IETF.RFC.6960.CertStatus Tests` {
 
     @Test(arguments: [[0x80, 0x01, 0x00], [0x83, 0x00], [0x05, 0x00]] as [[UInt8]])
     func `Another choice, or a good with content, is refused`(bytes: [UInt8]) {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`6960`.CertStatus(derEncoded: bytes)
         }
     }

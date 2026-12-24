@@ -1,6 +1,6 @@
 import IETF_RFC_6960
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @Suite
@@ -32,7 +32,7 @@ struct `IETF.RFC.6960.OCSPResponse Tests` {
 
     @Test(arguments: [4, 7] as [UInt8])
     func `A status that is not defined is refused`(value: UInt8) {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`6960`.OCSPResponse(derEncoded: [0x30, 0x03, 0x0a, 0x01, value])
         }
     }

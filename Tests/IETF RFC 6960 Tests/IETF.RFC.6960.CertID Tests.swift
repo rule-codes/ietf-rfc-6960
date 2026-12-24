@@ -1,7 +1,7 @@
 import IETF_RFC_5280
 import IETF_RFC_6960
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @Suite

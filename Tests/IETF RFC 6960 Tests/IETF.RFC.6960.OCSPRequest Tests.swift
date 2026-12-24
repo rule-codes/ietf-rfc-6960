@@ -1,7 +1,7 @@
 import IETF_RFC_5280
 import IETF_RFC_6960
-import ISO_8824
-import ISO_8825
+import ISO_8824_1
+import ISO_8825_1
 import Testing
 
 @Suite
@@ -17,7 +17,7 @@ struct `IETF.RFC.6960.OCSPRequest Tests` {
     func `A request is made from identifiers and a nonce`() throws {
         var identifiers = [try Fixture.certID(of: Fixture.goodCertificate), try Fixture.certID(of: Fixture.revokedCertificate)]
         for index in identifiers.indices {
-            identifiers[index].hashAlgorithm.parameters = try ISO.`8825`.`Any`(erasing: ISO.`8824`.Null())
+            identifiers[index].hashAlgorithm.parameters = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.Null())
         }
         let request = try IETF.RFC.`6960`.OCSPRequest(identifiers, nonce: try Fixture.nonce(of: Fixture.bothRequest))
         #expect(try derBytes(of: request) == Fixture.bothRequest)
@@ -39,7 +39,7 @@ struct `IETF.RFC.6960.OCSPRequest Tests` {
 
     @Test
     func `A request of another version is refused`() {
-        #expect(throws: ISO.`8824`.Error.self) {
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
             try IETF.RFC.`6960`.OCSPRequest(derEncoded: [0x30, 0x09, 0x30, 0x07, 0xa0, 0x03, 0x02, 0x01, 0x01, 0x30, 0x00])
         }
     }
