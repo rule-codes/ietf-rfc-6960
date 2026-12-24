@@ -33,10 +33,10 @@ extension ISO.`8825`.DER {
 }
 
 extension ISO.`8825`.DER.Serializer {
-    mutating func serialize(
-        optional elements: [some ISO.`8825`.DER.Serializable]?,
+    mutating func serialize<Element: ISO.`8825`.DER.Serializable>(
+        optional elements: [Element]?,
         tagNumber: UInt
-    ) throws(ISO.`8824`.Error) {
+    ) throws(ISO.`8824`.Error) where Element.Failure == ISO.`8824`.Error {
         guard let elements else { return }
         try self.serialize(explicitlyTaggedWithTagNumber: tagNumber, tagClass: .contextSpecific) { (coder: inout Self) throws(ISO.`8824`.Error) in
             try coder.serializeSequenceOf(elements)

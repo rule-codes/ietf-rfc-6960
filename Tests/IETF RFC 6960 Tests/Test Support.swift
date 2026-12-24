@@ -7,13 +7,15 @@ import ISO_8825
 import NIST_FIPS_180_4
 import Time
 
-func derBytes(of value: some ISO.`8825`.DER.Serializable) throws(ISO.`8824`.Error) -> [UInt8] {
+func derBytes<Value: ISO.`8825`.DER.Serializable>(of value: Value) throws(ISO.`8824`.Error) -> [UInt8]
+where Value.Failure == ISO.`8824`.Error {
     var serializer = ISO.`8825`.DER.Serializer()
     try serializer.serialize(value)
     return serializer.serializedBytes
 }
 
-func rewritten<T: ISO.`8825`.DER.Parseable & ISO.`8825`.DER.Serializable>(_ bytes: [UInt8], as type: T.Type) throws(ISO.`8824`.Error) -> [UInt8] {
+func rewritten<T: ISO.`8825`.DER.Parseable & ISO.`8825`.DER.Serializable>(_ bytes: [UInt8], as type: T.Type) throws(ISO.`8824`.Error) -> [UInt8]
+where T.Failure == ISO.`8824`.Error {
     try derBytes(of: try T(derEncoded: bytes))
 }
 

@@ -122,19 +122,10 @@ extension IETF.RFC.`6960`.Acceptance {
     }
 
     private static func checkUsage(of responder: IETF.RFC.`5280`.Certificate) throws(Error) {
-        let extensions = responder.tbsCertificate.extensions
-        guard let extendedKeyUsage = extensions.first(where: { $0.extnID == IETF.RFC.`5280`.ExtendedKeyUsage.extensionID }) else {
-            throw .responderUsage
+        let designated = try Self.decoded { () throws(ISO.`8824`.Error) in
+            try responder.designates(IETF.RFC.`5280`.ExtendedKeyUsage.ID.ocspSigning)
         }
-        let purposes = try Self.decoded { () throws(ISO.`8824`.Error) in try IETF.RFC.`5280`.ExtendedKeyUsage(extendedKeyUsage) }
-        guard purposes.keyPurposeIDs.contains(IETF.RFC.`5280`.ExtendedKeyUsage.ID.ocspSigning) else {
-            throw .responderUsage
-        }
-        guard let keyUsage = extensions.first(where: { $0.extnID == IETF.RFC.`5280`.KeyUsage.extensionID }) else {
-            return
-        }
-        let usage = try Self.decoded { () throws(ISO.`8824`.Error) in try IETF.RFC.`5280`.KeyUsage(keyUsage) }
-        guard usage.digitalSignature || usage.nonRepudiation else {
+        guard designated else {
             throw .responderUsage
         }
     }
