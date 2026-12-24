@@ -23,6 +23,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8017", branch: "main"),
         .package(url: "https://github.com/rule-codes/nist-fips-180", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -33,6 +34,7 @@ let package = Package(
                 .product(name: "ISO 8824-1", package: "iso-8824-1"),
                 .product(name: "ISO 8825-1", package: "iso-8825-1"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .testTarget(

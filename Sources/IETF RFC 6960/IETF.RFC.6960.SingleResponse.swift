@@ -1,8 +1,10 @@
 public import IETF_RFC_5280
 public import ISO_8824_1
 public import ISO_8825_1
+import Product_Macro
 
 extension IETF.RFC.`6960` {
+    @Memberwise
     @frozen public struct SingleResponse: Hashable {
         public var certID: IETF.RFC.`6960`.CertID
 
@@ -12,21 +14,7 @@ extension IETF.RFC.`6960` {
 
         public var nextUpdate: ISO.`8824`.`1`.GeneralizedTime?
 
-        public var singleExtensions: [IETF.RFC.`5280`.Extension]
-
-        public init(
-            certID: IETF.RFC.`6960`.CertID,
-            certStatus: IETF.RFC.`6960`.CertStatus,
-            thisUpdate: ISO.`8824`.`1`.GeneralizedTime,
-            nextUpdate: ISO.`8824`.`1`.GeneralizedTime? = nil,
-            singleExtensions: [IETF.RFC.`5280`.Extension] = []
-        ) {
-            self.certID = certID
-            self.certStatus = certStatus
-            self.thisUpdate = thisUpdate
-            self.nextUpdate = nextUpdate
-            self.singleExtensions = singleExtensions
-        }
+        public var singleExtensions: [IETF.RFC.`5280`.Extension] = []
     }
 }
 
