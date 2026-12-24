@@ -8,14 +8,14 @@ import NIST_FIPS_180
 import Time
 
 func derBytes<Value: ISO.`8825`.`1`.DER.Serializable>(of value: Value) throws(ISO.`8824`.`1`.Error) -> [UInt8]
-where Value.Failure == ISO.`8824`.`1`.Error {
+where Value.ASN1Failure == ISO.`8824`.`1`.Error {
     var serializer = ISO.`8825`.`1`.DER.Serializer()
     try serializer.serialize(value)
     return serializer.serializedBytes
 }
 
 func rewritten<T: ISO.`8825`.`1`.DER.Parseable & ISO.`8825`.`1`.DER.Serializable>(_ bytes: [UInt8], as type: T.Type) throws(ISO.`8824`.`1`.Error) -> [UInt8]
-where T.Failure == ISO.`8824`.`1`.Error {
+where T.ASN1Failure == ISO.`8824`.`1`.Error {
     try derBytes(of: try T(derEncoded: bytes))
 }
 
