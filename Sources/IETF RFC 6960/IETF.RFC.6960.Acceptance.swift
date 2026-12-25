@@ -95,7 +95,7 @@ extension IETF.RFC.`6960`.Acceptance {
         {
             return
         }
-        let candidates = (response.certs ?? []).filter { responderID.identifies(IETF.RFC.`5280`.TrustAnchor($0), hashing: sha1) }
+        let candidates = (response.certs ?? []).filter { responderID.identifies(IETF.RFC.`5280`.TrustAnchor(subject: $0), hashing: sha1) }
         guard isIssuer || !candidates.isEmpty else {
             throw .responder
         }

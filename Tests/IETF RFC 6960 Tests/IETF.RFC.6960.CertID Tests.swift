@@ -29,7 +29,7 @@ struct `IETF.RFC.6960.CertID Tests` {
     @Test
     func `A certificate of another issuer is refused`() throws {
         let certificate = try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.goodCertificate)
-        let other = IETF.RFC.`5280`.TrustAnchor(try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.otherCertificate))
+        let other = try #require(IETF.RFC.`5280`.TrustAnchor(try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.otherCertificate)))
         #expect(throws: IETF.RFC.`6960`.CertID.Error.issuer) {
             try IETF.RFC.`6960`.CertID(of: certificate, issuedBy: other, hashAlgorithm: Fixture.sha1Algorithm, hashing: sha1)
         }

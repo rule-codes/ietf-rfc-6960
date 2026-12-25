@@ -5,6 +5,7 @@ import IETF_RFC_8017
 import ISO_8824_1
 import ISO_8825_1
 import NIST_FIPS_180
+import Testing
 import Time
 
 func derBytes<Value: ISO.`8825`.`1`.DER.Serializable>(of value: Value) throws(ISO.`8824`.`1`.Error) -> [UInt8]
@@ -45,8 +46,8 @@ func verify(
 extension Fixture {
     static let sha1Algorithm = IETF.RFC.`5280`.AlgorithmIdentifier(algorithm: [1, 3, 14, 3, 2, 26])
 
-    static func issuer() throws(ISO.`8824`.`1`.Error) -> IETF.RFC.`5280`.TrustAnchor {
-        IETF.RFC.`5280`.TrustAnchor(try IETF.RFC.`5280`.Certificate(derEncoded: Self.rootCertificate))
+    static func issuer() throws -> IETF.RFC.`5280`.TrustAnchor {
+        try #require(IETF.RFC.`5280`.TrustAnchor(try IETF.RFC.`5280`.Certificate(derEncoded: Self.rootCertificate)))
     }
 
     static func certID(of certificate: [UInt8]) throws -> IETF.RFC.`6960`.CertID {

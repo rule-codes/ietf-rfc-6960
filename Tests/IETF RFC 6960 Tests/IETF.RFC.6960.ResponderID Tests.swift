@@ -9,7 +9,7 @@ struct `IETF.RFC.6960.ResponderID Tests` {
     @Test
     func `A responder is named by its name or by the hash of its key`() throws {
         let issuer = try Fixture.issuer()
-        let other = IETF.RFC.`5280`.TrustAnchor(try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.otherCertificate))
+        let other = try #require(IETF.RFC.`5280`.TrustAnchor(try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.otherCertificate)))
         let byName = try #require(try Fixture.basic(Fixture.goodResponse)).tbsResponseData.responderID
         let byKey = try #require(try Fixture.basic(Fixture.rootByKeyResponse)).tbsResponseData.responderID
         #expect(byName == .byName(issuer.name))

@@ -13,11 +13,12 @@ struct `IETF.RFC.6960.Acceptance Tests` {
         askedWith request: [UInt8]? = Fixture.goodRequest,
         at instant: Time.Instant? = nil,
         maximumAge: Duration = .seconds(864_000),
-        leeway: Duration = .zero
+        leeway: Duration = .zero,
+        issuer: IETF.RFC.`5280`.TrustAnchor? = nil
     ) throws -> IETF.RFC.`6960`.Acceptance.Error? {
         let acceptance = IETF.RFC.`6960`.Acceptance(
             of: try Fixture.certID(of: certificate),
-            issuedBy: try Fixture.issuer(),
+            issuedBy: try issuer ?? Fixture.issuer(),
             nonce: try request.flatMap { try Fixture.nonce(of: $0) },
             maximumAge: maximumAge,
             leeway: leeway
@@ -89,10 +90,13 @@ struct `IETF.RFC.6960.Acceptance Tests` {
     @Test
     func `A responder whose certificate has ended is refused`() throws {
         let late = try Fixture.instant(24) + .seconds(21 * 366 * 86_400)
+        let age: Duration = .seconds(22 * 366 * 86_400)
+        let unlimited = IETF.RFC.`5280`.TrustAnchor(subject: try IETF.RFC.`5280`.Certificate(derEncoded: Fixture.rootCertificate))
         #expect(
-            try failure(of: Fixture.delegatedGoodResponse, at: late, maximumAge: .seconds(22 * 366 * 86_400))
+            try failure(of: Fixture.delegatedGoodResponse, at: late, maximumAge: age, issuer: unlimited)
                 == .responderCertificate(.expired(certificate: 0))
         )
+        #expect(try failure(of: Fixture.delegatedGoodResponse, at: late, maximumAge: age) == .responderCertificate(.anchorExpired))
     }
 
     @Test
