@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "IETF RFC 6960", targets: ["IETF RFC 6960"])
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/addition", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5280", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8824-1", branch: "main"),
@@ -29,6 +30,7 @@ let package = Package(
         .target(
             name: "IETF RFC 6960",
             dependencies: [
+                .product(name: "Addition", package: "addition"),
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "IETF RFC 5280", package: "ietf-rfc-5280"),
                 .product(name: "ISO 8824-1", package: "iso-8824-1"),

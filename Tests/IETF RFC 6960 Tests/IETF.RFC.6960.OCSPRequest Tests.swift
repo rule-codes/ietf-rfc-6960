@@ -43,4 +43,33 @@ struct `IETF.RFC.6960.OCSPRequest Tests` {
             try IETF.RFC.`6960`.OCSPRequest(derEncoded: [0x30, 0x09, 0x30, 0x07, 0xa0, 0x03, 0x02, 0x01, 0x01, 0x30, 0x00])
         }
     }
+
+    @Test
+    func `A version other than the first is named as the fault`() {
+        #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: "")) {
+            try IETF.RFC.`6960`.TBSRequest(derEncoded: [0x30, 0x07, 0xa0, 0x03, 0x02, 0x01, 0x01, 0x30, 0x00])
+        }
+    }
+
+    @Test
+    func `A request without content, or with an empty list of extensions, is refused`() {
+        #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: "")) {
+            try IETF.RFC.`6960`.OCSPRequest(derEncoded: [0x30, 0x00])
+        }
+        #expect(throws: ISO.`8824`.`1`.Error.invalidASN1Object(reason: "")) {
+            try IETF.RFC.`6960`.TBSRequest(derEncoded: [0x30, 0x06, 0x30, 0x00, 0xa2, 0x02, 0x30, 0x00])
+        }
+    }
+
+    @Test
+    func `The extensions of one certificate's request are written under tag 0`() throws {
+        let `extension` = IETF.RFC.`5280`.Extension(extnID: [1, 2, 3], critical: false, extnValue: ISO.`8824`.`1`.OctetString(contentBytes: []))
+        let request = IETF.RFC.`6960`.Request(
+            reqCert: try Fixture.certID(of: Fixture.goodCertificate),
+            singleRequestExtensions: [`extension`]
+        )
+        let bytes = try derBytes(of: request)
+        #expect(bytes.suffix(12) == [0xa0, 0x0a, 0x30, 0x08, 0x30, 0x06, 0x06, 0x02, 0x2a, 0x03, 0x04, 0x00])
+        #expect(try IETF.RFC.`6960`.Request(derEncoded: bytes) == request)
+    }
 }

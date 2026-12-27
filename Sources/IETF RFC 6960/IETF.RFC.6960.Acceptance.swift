@@ -1,3 +1,4 @@
+internal import Addition
 public import IETF_RFC_5280
 public import ISO_8824_1
 internal import ISO_8825_1
@@ -148,16 +149,20 @@ extension IETF.RFC.`6960`.Acceptance {
 
     private func checkTimes(of answer: IETF.RFC.`6960`.SingleResponse, at instant: Time.Instant) throws(Error) {
         let age = instant - (try Self.instant(of: answer.thisUpdate))
-        guard age >= .zero - self.leeway else {
+        guard Self.sum(age, self.leeway) >= .zero else {
             throw .notYetValid
         }
-        guard age <= self.maximumAge + self.leeway else {
+        guard age <= Self.sum(self.maximumAge, self.leeway) else {
             throw .tooOld
         }
         guard let nextUpdate = answer.nextUpdate else { return }
         guard instant - (try Self.instant(of: nextUpdate)) < self.leeway else {
             throw .expired
         }
+    }
+
+    private static func sum(_ lhs: Duration, _ rhs: Duration) -> Duration {
+        Duration(attoseconds: Addition.saturating(lhs.attoseconds, rhs.attoseconds))
     }
 
     private static func instant(of time: ISO.`8824`.`1`.GeneralizedTime) throws(Error) -> Time.Instant {

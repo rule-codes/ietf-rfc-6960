@@ -127,6 +127,61 @@ struct `IETF.RFC.6960.Acceptance Tests` {
     }
 
     @Test
+    func `The limits themselves are still accepted`() throws {
+        let basic = try #require(try Fixture.basic(Fixture.goodResponse))
+        let update = try #require(basic.tbsResponseData.responses.first?.thisUpdate)
+        let start = try IETF.RFC.`5280`.Time.generalTime(update).instant
+        let leeway = Duration.seconds(10)
+        let age = Duration.seconds(100)
+        #expect(try failure(of: Fixture.goodResponse, at: start - .seconds(10), leeway: leeway) == nil)
+        #expect(try failure(of: Fixture.goodResponse, at: start - .seconds(11), leeway: leeway) == .notYetValid)
+        #expect(try failure(of: Fixture.goodResponse, at: start + .seconds(110), maximumAge: age, leeway: leeway) == nil)
+        #expect(try failure(of: Fixture.goodResponse, at: start + .seconds(111), maximumAge: age, leeway: leeway) == .tooOld)
+    }
+
+    @Test
+    func `An answer whose update is no moment is refused`() throws {
+        let basic = try #require(try Fixture.basic(Fixture.goodResponse))
+        var data = basic.tbsResponseData
+        data.responses[0].thisUpdate = try ISO.`8824`.`1`.GeneralizedTime(
+            year: 2026,
+            month: 12,
+            day: 23,
+            hours: 12,
+            minutes: 0,
+            seconds: 61,
+            fractionalSeconds: 0
+        )
+        let response = try IETF.RFC.`6960`.BasicOCSPResponse(
+            tbsResponseData: data,
+            signatureAlgorithm: basic.signatureAlgorithm,
+            signature: basic.signature
+        )
+        let acceptance = IETF.RFC.`6960`.Acceptance(
+            of: try Fixture.certID(of: Fixture.goodCertificate),
+            issuedBy: try Fixture.issuer(),
+            nonce: nil,
+            maximumAge: .seconds(864_000)
+        )
+        let instant = try Fixture.instant(24)
+        #expect(throws: IETF.RFC.`6960`.Acceptance.Error.time) {
+            try acceptance.validate(response, at: instant, hashing: sha1) { _, _, _, _ in true }
+        }
+    }
+
+    @Test
+    func `The largest and smallest durations are limits like any other`() throws {
+        let most = Duration(attoseconds: .max)
+        let least = Duration(attoseconds: .min)
+        #expect(try failure(of: Fixture.goodResponse, maximumAge: most, leeway: most) == nil)
+        #expect(try failure(of: Fixture.goodResponse, at: try Fixture.instant(31), maximumAge: most, leeway: .seconds(86_400)) == nil)
+        #expect(try failure(of: Fixture.goodResponse, at: try Fixture.instant(23), leeway: most) == nil)
+        #expect(try failure(of: Fixture.goodResponse, maximumAge: most, leeway: least) == .notYetValid)
+        #expect(try failure(of: Fixture.goodResponse, at: try Fixture.instant(23), leeway: least) == .notYetValid)
+        #expect(try failure(of: Fixture.goodResponse, maximumAge: least) == .tooOld)
+    }
+
+    @Test
     func `An answer ends at the moment of its next update`() throws {
         let basic = try #require(try Fixture.basic(Fixture.goodResponse))
         let next = try #require(basic.tbsResponseData.responses.first?.nextUpdate)
@@ -169,6 +224,18 @@ struct `IETF.RFC.6960.Acceptance Tests` {
             try failure(of: [0x30, 0x0d, 0x0a, 0x01, 0x00, 0xa0, 0x08, 0x30, 0x06, 0x06, 0x02, 0x2a, 0x03, 0x04, 0x00])
                 == .responseType([1, 2, 3])
         )
+    }
+
+    @Test
+    func `A successful response that holds no basic response is refused`() throws {
+        let response = IETF.RFC.`6960`.OCSPResponse(
+            responseStatus: .successful,
+            responseBytes: IETF.RFC.`6960`.ResponseBytes(
+                responseType: [1, 3, 6, 1, 5, 5, 7, 48, 1, 1],
+                response: ISO.`8824`.`1`.OctetString(contentBytes: [0x30, 0x00])
+            )
+        )
+        #expect(try failure(of: try derBytes(of: response)) == .malformed(.invalidASN1Object(reason: "")))
     }
 
     @Test

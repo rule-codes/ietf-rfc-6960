@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/IETF RFC 6960/IETF.RFC.6960.CertID.swift IETF.RFC.`6960`.CertID.init unrun",
+    "digest": "ee7e006e43a73768",
+    "claim": "unreachable",
+    "reason": "Writing certificate.tbsCertificate.issuer fails only for a relative name without attributes, and no Certificate holds one: its tbsCertificate is a let, its public initializer in RFC 5280 already writes that same name and throws, and its reader refuses an empty relative name. The compiler asks for the catch because serialize(_:) is declared as throwing.",
+    "writer": 9754
+  }
+]

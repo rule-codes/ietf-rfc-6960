@@ -32,4 +32,13 @@ struct `IETF.RFC.6960.CertStatus Tests` {
             try IETF.RFC.`6960`.CertStatus(derEncoded: bytes)
         }
     }
+
+    @Test
+    func `Revocation details stand on their own as a sequence`() throws {
+        let moment = try ISO.`8824`.`1`.GeneralizedTime(year: 2026, month: 12, day: 1, hours: 12, minutes: 0, seconds: 0, fractionalSeconds: 0)
+        let info = IETF.RFC.`6960`.RevokedInfo(revocationTime: moment, revocationReason: .keyCompromise)
+        let bytes: [UInt8] = [0x30, 0x16, 0x18, 0x0f] + Array("20261201120000Z".utf8) + [0xa0, 0x03, 0x0a, 0x01, 0x01]
+        #expect(try derBytes(of: info) == bytes)
+        #expect(try IETF.RFC.`6960`.RevokedInfo(derEncoded: bytes) == info)
+    }
 }
