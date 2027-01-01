@@ -19,10 +19,33 @@ struct `IETF.RFC.6960.OCSPRequest Tests` {
         for index in identifiers.indices {
             identifiers[index].hashAlgorithm.parameters = try ISO.`8825`.`1`.`Any`(erasing: ISO.`8824`.`1`.Null())
         }
-        let request = try IETF.RFC.`6960`.OCSPRequest(identifiers, nonce: try Fixture.nonce(of: Fixture.bothRequest))
+        let nonce = try #require(try Fixture.nonce(of: Fixture.bothRequest))
+        let request = try IETF.RFC.`6960`.OCSPRequest(
+            tbsRequest: IETF.RFC.`6960`.TBSRequest(
+                requestList: identifiers.map { IETF.RFC.`6960`.Request(reqCert: $0) },
+                requestExtensions: [try nonce.makeExtension()]
+            )
+        )
         #expect(try derBytes(of: request) == Fixture.bothRequest)
         let plain = try IETF.RFC.`6960`.OCSPRequest(Array(identifiers.prefix(1)))
         #expect(try derBytes(of: plain) == Fixture.plainRequest)
+    }
+
+    @Test(arguments: [32, 128])
+    func `A requester's nonce has at least 32 octets`(count: Int) throws {
+        let identifier = try Fixture.certID(of: Fixture.goodCertificate)
+        let nonce = try IETF.RFC.`6960`.Nonce(bytes: ArraySlice(repeating: 7, count: count))
+        let request = try IETF.RFC.`6960`.OCSPRequest([identifier], nonce: nonce)
+        #expect(request.tbsRequest.requestExtensions == [try nonce.makeExtension()])
+    }
+
+    @Test(arguments: [1, 16, 31])
+    func `A request with a shorter nonce is not made`(count: Int) throws {
+        let identifier = try Fixture.certID(of: Fixture.goodCertificate)
+        let nonce = try IETF.RFC.`6960`.Nonce(bytes: ArraySlice(repeating: 7, count: count))
+        #expect(throws: ISO.`8824`.`1`.Error.self) {
+            try IETF.RFC.`6960`.OCSPRequest([identifier], nonce: nonce)
+        }
     }
 
     @Test

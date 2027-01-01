@@ -39,6 +39,9 @@ extension IETF.RFC.`6960`.OCSPRequest {
     public init(_ certIDs: [IETF.RFC.`6960`.CertID], nonce: IETF.RFC.`6960`.Nonce? = nil) throws(ISO.`8824`.`1`.Error) {
         var extensions: [IETF.RFC.`5280`.Extension] = []
         if let nonce {
+            guard IETF.RFC.`6960`.Nonce.requestLengths.contains(nonce.bytes.count) else {
+                throw ISO.`8824`.`1`.Error.invalidASN1Object(reason: "A requester's Nonce has at least 32 octets; got \(nonce.bytes.count)")
+            }
             extensions.append(try nonce.makeExtension())
         }
         try self.init(
